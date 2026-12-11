@@ -1,0 +1,108 @@
+# Seam's snap. The Snap Store updates it, so the app's own updater is
+# compiled out (SEAM_DISTRIBUTION=snap). Build and test steps, and what
+# publishing needs: docs/linux.md.
+#
+# Registered in the Snap Store as "seam" (https://snapcraft.io/seam), by the
+# 312dev account. The links below fill the store listing's contact, source
+# and issue fields; its icon, banner and screenshots are uploaded separately.
+name: seam
+title: Seam
+website: https://seam.312.dev
+contact: https://seam.312.dev/support
+source-code: https://github.com/312-dev/seam
+issues: https://github.com/312-dev/seam/issues
+base: core24
+adopt-info: seam
+license: AGPL-3.0-or-later
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  seam:
+    command: bin/seam
+    # GTK 3, WebKitGTK 4.1, libhandy, libsecret and the indicator libraries
+    # come from the gnome-46-2404 content snap this sets up.
+    extensions: [gnome]
+    desktop: usr/share/applications/dev._312.seam.Seam.desktop
+    common-id: dev._312.seam.Seam
+    plugs:
+      - home
+      - network
+      - audio-playback
+      - audio-record
+      - removable-media
+      # The Secret Service, where the database key is kept. Not connected
+      # automatically: the store grants it on request, or the user runs
+      # `snap connect seam:password-manager-service`.
+      - password-manager-service
+    environment:
+      # media_kit looks for libmpv by this name; the snap stages it.
+      LIBMPV_LIBRARY_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libmpv.so.2
+
+parts:
+  seam:
+    plugin: nil
+    # The committed tree only, so a local build/ or .dart_tool/ never ends
+    # up in the snap.
+    source: .
+    source-type: git
+    build-packages:
+      - clang
+      - cmake
+      - ninja-build
+      - pkg-config
+      - curl
+      - git
+      - jq
+      - unzip
+      - xz-utils
+      - zip
+      - libmpv-dev
+      - libsecret-1-dev
+      - libhandy-1-dev
+      - libayatana-appindicator3-dev
+      - libwebkit2gtk-4.1-dev
+      - libjsoncpp-dev
+    stage-packages:
+      - libmpv2
+    override-pull: |
+      craftctl default
+      # The version from pubspec.yaml, without the build number.
+      craftctl set version="$(sed -n 's/^version: \([0-9][0-9.]*\).*/\1/p' pubspec.yaml)"
+    override-build: |
+      # The Flutter release .fvmrc pins, and Rust for flutter_vodozemac.
+      # SEAM_FLUTTER_SDK lets a local build reuse an SDK the machine has.
+      # Snapcraft sets its own PATH, so Rust is installed into the part unless
+      # cargo is on that PATH.
+      flutter_sdk="${SEAM_FLUTTER_SDK:-$CRAFT_PART_BUILD/.flutter}"
+      if [ ! -x "$flutter_sdk/bin/flutter" ]; then
+        git clone --depth 1 --branch "$(jq -r .flutter .fvmrc)" \
+          https://github.com/flutter/flutter.git "$flutter_sdk"
+      fi
+      if ! command -v cargo >/dev/null; then
+        export RUSTUP_HOME="$CRAFT_PART_BUILD/.rustup" CARGO_HOME="$CRAFT_PART_BUILD/.cargo"
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+          sh -s -- -y --profile minimal --no-modify-path
+        export PATH="$CARGO_HOME/bin:$PATH"
+      fi
+      export PATH="$flutter_sdk/bin:$PATH"
+      flutter --suppress-analytics config --no-analytics
+      flutter --suppress-analytics pub get
+      flutter --suppress-analytics gen-l10n
+      flutter --suppress-analytics build linux --release --dart-define=SEAM_DISTRIBUTION=snap
+      mkdir -p "$CRAFT_PART_INSTALL/bin"
+      cp -a build/linux/x64/release/bundle/. "$CRAFT_PART_INSTALL/bin/"
+      linux/packaging/install-data.sh "$CRAFT_PART_INSTALL/usr"
+    override-prime: |
+      craftctl default
+      # libmpv's dependencies need libblas.so.3 and liblapack.so.3, which the
+      # packages install under blas/ and lapack/ and expose through
+      # update-alternatives. Staging runs no alternatives, so link them here.
+      libdir="usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR"
+      ln -sf blas/libblas.so.3 "$CRAFT_PRIME/$libdir/libblas.so.3"
+      ln -sf lapack/liblapack.so.3 "$CRAFT_PRIME/$libdir/liblapack.so.3"
+    parse-info:
+      - usr/share/metainfo/dev._312.seam.Seam.metainfo.xml

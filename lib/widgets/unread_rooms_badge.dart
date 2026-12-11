@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2019-Present Christian Kußowski
+// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:badges/badges.dart' as b;
+import 'package:fluffychat/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Shows [unreadCount] on a badge over [child], hidden at zero.
+///
+/// The caller counts the unread chats. Counting here by scanning every room
+/// would repeat that scan for each badge on screen.
+class UnreadRoomsBadge extends StatelessWidget {
+  final int unreadCount;
+  final b.BadgePosition? badgePosition;
+  final Widget? child;
+
+  const UnreadRoomsBadge({
+    super.key,
+    required this.unreadCount,
+    this.badgePosition,
+    this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return b.Badge(
+      badgeStyle: b.BadgeStyle(
+        padding: const EdgeInsetsGeometry.all(1),
+        badgeColor: theme.colorScheme.primary,
+        elevation: 4,
+        borderSide: BorderSide(color: theme.colorScheme.surface, width: 2),
+      ),
+      badgeContent: SizedBox(
+        width: 15,
+        height: 15,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            unreadCount < 100
+                ? unreadCount.toString()
+                : L10n.of(context).unreadPlus,
+            style: TextStyle(color: theme.colorScheme.onPrimary, fontSize: 12),
+          ),
+        ),
+      ),
+      showBadge: unreadCount != 0,
+      badgeAnimation: const b.BadgeAnimation.scale(),
+      position: badgePosition ?? b.BadgePosition.bottomEnd(),
+      child: child,
+    );
+  }
+}

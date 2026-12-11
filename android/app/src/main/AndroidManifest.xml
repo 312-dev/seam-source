@@ -1,0 +1,271 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools"
+    android:installLocation="auto">
+    <!-- io.flutter.app.FlutterApplication is an android.app.Application that
+         calls FlutterMain.startInitialization(this); in its onCreate method.
+         In most cases you can leave this as-is, but you if you want to provide
+         additional functionality it is fine to subclass or reimplement
+         FlutterApplication and put your custom class here. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- For SendingService, which keeps attachments sending in the
+         background (see below). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Only flutter_foreground_task's RebootReceiver asks for this, and it
+         is removed below. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"
+        tools:node="remove" />
+
+    <!-- To make app compatible with tablets -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <uses-sdk
+            tools:overrideLibrary="net.touchcapture.qr.flutterqr, com.it_nomads.fluttersecurestorage, com.pichillilorenzo.flutter_inappwebview, com.example.video_compress, com.otaliastudios.transcoder, com.otaliastudios.opengl, com.kineapps.flutter_file_dialog, com.llfbandit.record, com.pravera.flutter_foreground_task"/>
+    <application
+        android:label="${appLabel}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:localeConfig="@xml/locale_config"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:enableOnBackInvokedCallback="true"
+    >
+        <!-- Shows one conversation inside an Android chat bubble. Bubbles
+             require a resizeable, embeddable activity. -->
+        <activity
+            android:name=".BubbleActivity"
+            android:theme="@style/LaunchTheme"
+            android:allowEmbedded="true"
+            android:resizeableActivity="true"
+            android:documentLaunchMode="always"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:launchMode="singleTask"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:showOnLockScreen="false"
+            android:turnScreenOn="true"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <!-- The theme once Flutter draws its first frame; LaunchTheme shows
+                 the launch screen until then. -->
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+            <!-- Direct Share targets for conversation shortcuts. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- App can open on notification action -->
+            <intent-filter>
+                <action android:name="FLUTTER_NOTIFICATION_CLICK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <!-- App can open https://matrix.to urls -->
+            <intent-filter>
+               <action android:name="android.intent.action.VIEW" />
+               <category android:name="android.intent.category.DEFAULT" />
+               <category android:name="android.intent.category.BROWSABLE" />
+               <data
+                   android:scheme="https"
+                   android:host="matrix.to"/>
+            </intent-filter>
+
+            <!-- App can open matrix: uris -->
+            <intent-filter>
+               <action android:name="android.intent.action.VIEW" />
+               <category android:name="android.intent.category.DEFAULT" />
+               <category android:name="android.intent.category.BROWSABLE" />
+               <data android:scheme="matrix" />
+            </intent-filter>
+
+            <!-- App can open its own deep links (appUrlScheme in
+                 android/app/build.gradle.kts) -->
+            <intent-filter>
+               <action android:name="android.intent.action.VIEW" />
+               <category android:name="android.intent.category.DEFAULT" />
+               <category android:name="android.intent.category.BROWSABLE" />
+               <data android:scheme="${appUrlScheme}" android:host="chat" />
+            </intent-filter>
+
+        </activity>
+
+        <!-- Sharing into Seam: a sheet over the app that shared, in a task of
+             its own so that app stays behind it, never the main window. Its
+             theme is translucent before and after Flutter's first frame. -->
+        <activity
+            android:name=".ShareSheetActivity"
+            android:theme="@style/ShareSheetTheme"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:documentLaunchMode="never"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/ShareSheetTheme" />
+            <!-- Shared text -->
+            <intent-filter>
+               <action android:name="android.intent.action.SEND" />
+               <category android:name="android.intent.category.DEFAULT" />
+               <data android:mimeType="text/*" />
+            </intent-filter>
+            <!-- Shared files of any type -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+          android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+          android:exported="true">
+            <intent-filter android:label="flutter_web_auth">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${appSsoUrlScheme}" android:path="/login"/>
+            </intent-filter>
+        </activity>
+
+        <service android:name=".FcmPushService"
+          android:exported="false">
+          <intent-filter>
+            <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+          </intent-filter>
+        </service>
+
+        <!-- Workaround so UP reuses the same isolate.
+        https://codeberg.org/UnifiedPush/flutter-connector/src/branch/main/unifiedpush_android/android/src/main/kotlin/org/unifiedpush/flutter/connector/UnifiedPushService.kt#L17-L32
+        -->
+        <service android:name="org.unifiedpush.flutter.connector.UnifiedPushService"
+          tools:node="remove" />
+        <service android:name=".UnifiedPushService"
+          android:exported="false">
+          <intent-filter>
+            <action android:name="org.unifiedpush.android.connector.PUSH_EVENT"/>
+          </intent-filter>
+        </service>
+
+        <!-- Only ever started as a short service, to fetch a message after
+             a push (lib/utils/start_push_foreground_service.dart). -->
+        <service android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+             android:foregroundServiceType="shortService"
+             android:exported="false">
+        </service>
+
+        <!-- Runs while attachments send, so compressing and uploading go on
+             with the app in the background (lib/utils/send_keep_alive.dart).
+             dataSync: Android 15 allows it 6 hours in 24 in the background,
+             where shortService stops after about 3 minutes. -->
+        <service android:name=".SendingService"
+             android:foregroundServiceType="dataSync"
+             android:exported="false" />
+
+        <!-- Plugin services the app never starts: light_compressor_v2 runs
+             one only when a compression asks for background execution
+             (BackgroundConfig, never passed), and geolocator only for a
+             position stream with a foreground notification (the app takes
+             one-shot positions). Removed so the manifest declares only the
+             foreground services the app runs, and no location one. -->
+        <service android:name="com.gurfdev.light_compressor_v2.CompressionForegroundService"
+             tools:node="remove" />
+        <service android:name="com.baseflow.geolocator.GeolocatorLocationService"
+             tools:node="remove" />
+
+        <!-- flutter_foreground_task's boot and update receiver restarts its
+             service only with autoRunOnBoot or autoRunOnMyPackageReplaced,
+             which the app never sets, so it does nothing here. Removed
+             because Play's Android 15 check on foreground services started
+             from BOOT_COMPLETED flags it. -->
+        <receiver android:name="com.pravera.flutter_foreground_task.service.RebootReceiver"
+             tools:node="remove" />
+
+        <!-- From flutter_local_notifications package for notification actions -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+
+        <!-- To make notifications and the conversation list available in Android Auto. -->
+        <service
+            android:name=".SeamCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.MESSAGING" />
+            </intent-filter>
+        </service>
+        <!-- ConversationItem needs Car API level 7. -->
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="7" />
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc"/>
+
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+        <!-- Hybrid Composition++ where the device has it (Android 14 or newer,
+             Impeller on Vulkan), for the embedded photo picker's view: the
+             engine keeps its raster thread off the platform thread while
+             the view shows (lib/utils/embedded_photo_picker.dart). It also
+             presents every frame through SurfaceControl. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableHcpp"
+            android:value="true" />
+
+        <!-- Enables configuration via MDM -->
+        <meta-data android:name="android.content.APP_RESTRICTIONS"
+            android:resource="@xml/app_restrictions" />
+
+        <!-- Serves the pictures of message notifications, which the system UI
+             reads. The plugin grants it read access to each URI it shows. -->
+        <provider
+            android:name=".NotificationMediaProvider"
+            android:authorities="${applicationId}.notification_media"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/notification_media_paths" />
+        </provider>
+
+    </application>
+</manifest>
