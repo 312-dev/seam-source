@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
 """Run the cases of test/utils/one_time_code_test.dart through the Swift
 port of findOneTimeCode (ios/Notification Service Extension/OneTimeCode.swift).
 

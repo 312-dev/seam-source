@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:fluffychat/config/app_config.dart';
+import 'package:fluffychat/config/column_mode_scope.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/utils/merged_contacts/network_colors.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,11 @@ abstract class FluffyThemes {
 
   static bool isColumnModeByWidth(double width) => width > columnModeWidth;
 
+  /// Whether the window around [context] shows two columns. Under a
+  /// [ColumnModeScope] (every window has one) [context] rebuilds only when
+  /// the answer changes, not on every change of the window's width.
   static bool isColumnMode(BuildContext context) =>
+      ColumnModeScope.maybeOf(context) ??
       isColumnModeByWidth(MediaQuery.sizeOf(context).width);
 
   static bool isThreeColumnMode(BuildContext context) =>

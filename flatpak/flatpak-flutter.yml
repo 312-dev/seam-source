@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
 # Input to flatpak-flutter (https://github.com/TheAppgineer/flatpak-flutter),
 # which Flutter's Linux deployment guide lists for Flathub: it turns this
 # into dev._312.seam.Seam.yml plus generated/ (the pub, cargo, Flutter SDK

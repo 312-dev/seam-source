@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
 # Builds SeamNseCrypto.xcframework, the static library the Notification
 # Service Extension links for Megolm decryption.
 #

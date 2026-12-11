@@ -34,6 +34,12 @@ License, or (at your option) any later version. It is distributed in the hope th
 useful, but without any warranty, without even the implied warranty of merchantability or fitness
 for a particular purpose. The full text is in [LICENSE](LICENSE).
 
+Files that 312.dev LLC holds all the rights in say so in their headers. They are under the same
+licence, with the additional terms that section 7 of the licence allows (attribution, marking of
+modified versions, names, trademarks and indemnification) set out in
+[ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md), and 312.dev LLC also offers them under a separate
+commercial licence (`LicenseRef-312dev-Commercial`). Neither applies to any other file.
+
 A few files are under other licences. Each file says which in an SPDX header, or is listed in
 [`REUSE.toml`](REUSE.toml), and the licence texts are in [`LICENSES/`](LICENSES). Among them:
 
@@ -41,7 +47,12 @@ A few files are under other licences. Each file says which in an SPDX header, or
 |---|---|---|
 | Emoji names for device verification (`assets/sas-emoji.json`) | Apache-2.0 | The Matrix.org Foundation |
 | Google Sans Flex (`assets/fonts/google_sans_flex/`) | OFL-1.1 | The Google Sans Flex Authors |
-| FluffyChat's logo artwork (`web/splash/`, `snap/gui/*.png`) | CC-BY-4.0 | Fabiyamada |
+| Flutter's Material library, adapted (`third_party/material_ui/`) | BSD-3-Clause | The Flutter Authors |
+| flutter_local_notifications, patched (`third_party/flutter_local_notifications/`) | BSD-3-Clause | Michael Bui |
+| ffmpeg_kit_flutter_new_min, patched (`third_party/ffmpeg_kit_flutter_new_min/`) | LGPL-3.0-or-later | Taner Sener and contributors to ffmpeg_kit_flutter |
+| opus_codec_ios and opus_codec_macos (`third_party/opus_codec_*/`) | BSD-2-Clause, with Opus itself under BSD-3-Clause | Corkscrews, EPNW GmbH and others; Xiph.Org and others |
+| receive_sharing_intent, patched (`third_party/receive_sharing_intent/`) | Apache-2.0 | Contributors to receive_sharing_intent (Kasem Jaffer and others) |
+| window_manager, patched (`third_party/window_manager/`) | MIT | LiJianying |
 | Seam's interface and notification sounds (`assets/sounds/`) | AGPL-3.0-or-later | Grayson Adams |
 | The Seam name, logo, icons and screenshots (`brand/`, `docs/assets/` and the copies listed in `REUSE.toml`) | All rights reserved | 312.dev LLC |
 
@@ -49,24 +60,16 @@ A few files are under other licences. Each file says which in an SPDX header, or
 
 312.dev LLC publishes builds of Seam through app stores and their beta programmes: Google Play and
 Apple's TestFlight today, with the Microsoft Store and Linux packages to follow. Those builds are
-made from this repository, <https://github.com/312-dev/seam>, which is the corresponding source for
-them under section 6 of the licence. Installing Seam from a store does not take away any right the
+made from the source published at <https://github.com/312-dev/seam-source>, one snapshot per
+release, which is the corresponding source for them under section 6 of the licence. Installing Seam from a store does not take away any right the
 licence gives you: you may still study, change, build and share the code on the licence's terms.
 
 ## Trademarks
 
 "Seam", the Seam logo (the sewn speech bubble) and the Seam app icon are trademarks of 312.dev LLC.
-
-The AGPL gives you rights in the code. It does not give you rights in these marks: section 7(e) of
-the licence allows that to be said, and this is where it is said. In practice:
-
-- You may say that your software is based on Seam, or works with it, and link here.
-- If you distribute a modified version, give it its own name and its own icon. Do not call it
-  Seam, and do not use the logo or the files under `brand/` in a way that suggests it is Seam or
-  that 312.dev LLC stands behind it. `brand/BRAND.md` lists which files carry the mark.
-- Unmodified builds you make for yourself are not a concern.
-
-Ask before any other use: graysonadams@gmail.com.
+The AGPL gives you rights in the code, not in these marks. A modified version you distribute needs
+its own name and icon. [TRADEMARKS.md](TRADEMARKS.md) is the policy: what is fine without asking,
+what a fork must change, and whom to ask.
 
 ## Not affiliated
 

@@ -160,6 +160,8 @@ Future<List<CarMessage>> carRoomMessages(
 
 /// Serves the Android Auto conversation list (SeamCarAppService.kt) from
 /// the app's Matrix clients over the `chat.fluffy.fluffychat/car` channel.
+/// The manifest does not declare that service (Google Play publishes
+/// templated messaging to testing tracks only), so no call arrives today.
 ///
 /// Calls from the car:
 /// - `conversations {limit}`: the latest conversations with their last

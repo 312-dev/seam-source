@@ -5,6 +5,9 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+# Adds FluffyChat's copyright and licence to files that lack them. Files whose
+# header names 312.dev LLC under LicenseRef-312dev-Commercial (ADDITIONAL-TERMS.md)
+# are skipped: FluffyChat's authors hold no copyright in them.
 find . -type f \
     -not -path "*/.*" \
     -not -path "*/*.json" \
@@ -24,10 +27,11 @@ find . -type f \
     -not -path "*/web/*" \
     -not -path "*/windows/*" \
     -not -path "*/test/metadata/*" \
-    -exec reuse annotate \
+    -print0 |
+    xargs -0 grep -L --null 'LicenseRef-312dev-Commercial' |
+    xargs -0 reuse annotate \
     --copyright="Christian Kußowski" \
     --copyright="Contributors to FluffyChat" \
     --license="AGPL-3.0-or-later" \
     --year="2019-Present" \
-    --merge-copyrights \
-    {} +
+    --merge-copyrights

@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 import 'dart:convert';
 
@@ -11,8 +12,8 @@ import 'package:fluffychat/utils/self_update/self_updater.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher_string.dart';
 
-/// The feed of the direct downloads: GitHub's "latest release" of Seam's
-/// repository. `--dart-define=SEAM_UPDATE_FEED_URL=...` points a test build
+/// The feed of the direct downloads: GitHub's "latest release" of
+/// 312-dev/seam-source. `--dart-define=SEAM_UPDATE_FEED_URL=...` points a test build
 /// at a copy served locally (docs/linux.md, "Testing updates").
 const String _feedOverride = String.fromEnvironment('SEAM_UPDATE_FEED_URL');
 

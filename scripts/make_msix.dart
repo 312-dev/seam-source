@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 /// Makes Seam's MSIX package as `dart run msix:create` does, with what
 /// msix cannot declare added to its AppxManifest.xml: Seam as a target of

@@ -1,5 +1,12 @@
-# Builds, signs and publishes Seam's direct downloads as a DRAFT GitHub
-# release. It only runs when started by hand (docs/releasing.md):
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
+# Builds and signs Seam's direct downloads, publishes the release's source
+# snapshot to 312-dev/seam-source (scripts/publish-source.sh) and leaves the
+# downloads as a DRAFT release there, on that snapshot. It only runs when
+# started by hand (docs/releasing.md):
 #
 #   gh workflow run release.yml --repo 312-dev/seam -f version=2.12.0
 #
@@ -7,7 +14,9 @@
 # an entry for it: scripts/release-notes (docs/release-notes-style.md,
 # "Tooling") checks the file and writes the release body and the Sparkle
 # notes, so nothing here writes notes itself.
-# The draft gets its tag, v<version>, only when a person publishes it.
+# The draft gets its tag in seam-source, v<version>, only when a person
+# publishes it; this repository gets the tag v<version> on the built commit
+# when the draft is made.
 #
 # Assets (the names are what seam.312.dev's download page and the apps'
 # updaters, lib/utils/self_update/, look for in the latest release):
@@ -19,10 +28,13 @@
 #   appcast.xml                           Signed Sparkle feed, published by
 #                                         seam.312.dev, byte for byte
 #   SHA256SUMS                            sha256sum lines for every other asset
-# Each asset gets a build provenance attestation.
+# Each asset gets a build provenance attestation. Every enclosure in
+# appcast.xml must point at this version's seam-source release
+# (scripts/check-appcast-enclosures.sh), or the run fails before the draft.
 #
-# The macOS job's secrets live in the `release` environment, which only
-# main may use.
+# The macOS job's secrets, and SEAM_SOURCE_TOKEN (a token that can write
+# only 312-dev/seam-source's contents and releases), live in the `release`
+# environment, which only main may use.
 
 name: Release
 
@@ -55,6 +67,8 @@ permissions:
 
 env:
   VERSION: ${{ inputs.version }}
+  # The public repository of release source snapshots and downloads.
+  SOURCE_REPO: 312-dev/seam-source
 
 jobs:
   prepare:
@@ -81,8 +95,8 @@ jobs:
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
             echo "::error::tag v$VERSION exists already"; exit 1
           fi
-          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "::error::a release v$VERSION exists already (maybe a draft); delete it first"; exit 1
+          if git ls-remote --exit-code --tags "https://github.com/$SOURCE_REPO.git" "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::tag v$VERSION exists already in $SOURCE_REPO"; exit 1
           fi
           echo "build_number=$build" >> "$GITHUB_OUTPUT"
           echo "Releasing $VERSION, build $build, from $GITHUB_SHA"
@@ -183,7 +197,7 @@ jobs:
           # --appimage-updateinformation.
           info=$(objcopy -O binary --only-section=.upd_info "$app" /dev/stdout | tr -d '\0')
           echo "update information: $info"
-          [[ "$info" == "gh-releases-zsync|312-dev|seam|latest|Seam-*x86_64.AppImage.zsync" ]]
+          [[ "$info" == "gh-releases-zsync|312-dev|seam-source|latest|Seam-*x86_64.AppImage.zsync" ]]
           cd "$RUNNER_TEMP" && env -u APPIMAGE_EXTRACT_AND_RUN "$GITHUB_WORKSPACE/$app" --appimage-extract >/dev/null
           test -x squashfs-root/usr/bin/seam
           grep -q "\"version\":\"$VERSION\"" squashfs-root/usr/bin/data/flutter_assets/version.json
@@ -399,10 +413,11 @@ jobs:
         run: |
           printf '%s\n' "$SPARKLE_SEED" | scripts/sign-macos-update.sh \
             --dmg "out/Seam-$VERSION.dmg" \
-            --url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Seam-$VERSION.dmg" \
+            --url "https://github.com/$SOURCE_REPO/releases/download/v$VERSION/Seam-$VERSION.dmg" \
             --notes-html "$RUNNER_TEMP/notes/sparkle-notes.html" \
             --out out/appcast.xml
           grep -q "<sparkle:version>$BUILD_NUMBER</sparkle:version>" out/appcast.xml
+          scripts/check-appcast-enclosures.sh out/appcast.xml "$VERSION" "$SOURCE_REPO"
       - name: Remove the keychain and key
         if: always()
         run: |
@@ -420,11 +435,16 @@ jobs:
       !cancelled() && needs.prepare.result == 'success' &&
       !contains(needs.*.result, 'failure')
     runs-on: ubuntu-24.04
+    environment: release
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: ${{ runner.temp }}/artifacts
@@ -436,16 +456,34 @@ jobs:
           done
           ls dist/* >/dev/null
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+      - name: Check the appcast downloads from this release
+        run: |
+          [[ ! -f dist/appcast.xml ]] ||
+            scripts/check-appcast-enclosures.sh dist/appcast.xml "$VERSION" "$SOURCE_REPO"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/*
-      - name: Create the draft release
+      - name: Publish the source snapshot
+        id: source
+        env:
+          SEAM_SOURCE_URL: https://x-access-token:${{ secrets.SEAM_SOURCE_TOKEN }}@github.com/${{ env.SOURCE_REPO }}.git
+        run: |
+          git config --global user.name 'Grayson Adams'
+          git config --global user.email 'gray@grayada.ms'
+          scripts/publish-source.sh "$GITHUB_SHA" "$VERSION" --push
+      - name: Tag the built commit here
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA"
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ secrets.SEAM_SOURCE_TOKEN }}
+          SNAPSHOT: ${{ steps.source.outputs.commit }}
+        run: |
           gh release create "v$VERSION" dist/* --draft \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --repo "$SOURCE_REPO" --target "$SNAPSHOT" \
             --title "Seam $VERSION" \
             --notes-file "$RUNNER_TEMP/artifacts/release-notes/github-release.md"
-          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft,url,assets \
+          gh release view "v$VERSION" --repo "$SOURCE_REPO" --json isDraft,url,assets \
             --jq '"draft=\(.isDraft) \(.url)", (.assets[] | "  \(.name) \(.size)")'

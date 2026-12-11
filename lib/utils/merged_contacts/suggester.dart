@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 /// Suggests which direct chats belong to the same person, so the user can
 /// merge them into one contact. It only suggests: nothing is merged without

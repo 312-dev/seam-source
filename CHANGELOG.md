@@ -18,6 +18,24 @@ Developer history is the git log. FluffyChat's own changelog, up to the 2.11.6 S
 
 ## [Unreleased]
 
+## [2.13.14] - 2026-12-11
+
+Seam's update check and its link to the source code work again.
+
+## [2.13.13] - 2026-12-11
+
+In the car, Android Auto reads your messages aloud and you reply by voice. The list of chats on the car's screen is off for now.
+
+## [2.13.12] - 2026-12-10
+
+On a Mac, zoom from the View menu, and the window buttons no longer cover All chats.
+
+### Added
+- **Zoom from the View menu.** On a Mac, View has Zoom In, Zoom Out and Actual Size, with Command and plus, minus or 0.
+
+### Fixed
+- On a Mac, the window buttons no longer cover the All chats menu when you zoom out.
+
 ## [2.13.11] - 2026-12-10
 
 Write a message now and have it sent later.

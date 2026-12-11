@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
 # Checks a Seam MSIX (docs/windows-store.md).
 #
 #   check-windows-package.ps1 -Msix <file.msix>

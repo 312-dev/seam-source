@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 /// The texts scripts/release_notes.dart writes from CHANGELOG.md for each
 /// store and update feed, and the rules every version's notes keep
@@ -15,15 +16,17 @@ import 'package:html/parser.dart' as html_parser;
 /// count them.
 abstract class ReleaseNotesLimits {
   /// Google Play's release notes, per language; F-Droid's changelogs have
-  /// the same cap. The one cap notes may be cut to, by whole items.
+  /// the same cap. The one cap a single version's notes may be cut to, by
+  /// whole items.
   static const int play = 500;
 
-  /// The Microsoft Store's "What's new in this version". A version's notes
-  /// fit it whole.
+  /// The Microsoft Store's "What's new in this version". One version's
+  /// notes fit it whole; several are cut as [plainReleaseNotes] says.
   static const int microsoftStore = 1500;
 
   /// App Store Connect's "What's New in This Version". TestFlight's "What
-  /// to Test" gets the same text; Apple publishes no cap for it.
+  /// to Test" gets the version's own text under the same cap; Apple
+  /// publishes no cap for it.
   static const int appStore = 4000;
 
   /// The summary: one sentence, which the card after an update shows.
@@ -38,27 +41,89 @@ abstract class ReleaseNotesLimits {
 
 int _length(String text) => text.runes.length;
 
+/// The line that ends a store's text for several versions when something
+/// was left out: the app shows every version whole.
+const releaseNotesMoreLine =
+    "See every change in Seam's Settings > About > What's new.";
+
 /// [note] as plain text of at most [limit] characters: the summary, then
 /// each section's heading and its items as "• " lines, a lead-in followed
 /// by its sentence. When everything does not fit, items are dropped from
 /// the end, whole: the first item that would cross [limit] ends the text,
 /// with its section's heading left out when none of its items made it.
 /// Null when even the summary does not fit.
-String? plainReleaseNotes(ReleaseNote note, {required int limit}) {
-  final buffer = StringBuffer(note.summary);
-  if (_length(note.summary) > limit) return null;
-  for (final section in note.sections) {
-    var heading = '\n\n${section.title}';
-    for (final item in section.items) {
-      final line = '$heading\n• ${item.plain}';
-      if (_length(buffer.toString()) + _length(line) > limit) {
-        return buffer.toString();
+///
+/// With [earlier], the versions a user skipped since the last public
+/// release (newest first, all older than [note]), every version gets a
+/// "Version X.Y.Z" line over its own text, newest first. Every version's
+/// summary goes in before any item: the oldest versions are dropped whole
+/// when not even the summaries fit, then items go in newest version first
+/// and the first that would cross [limit] ends them. When anything is left
+/// out, [releaseNotesMoreLine] ends the text, inside [limit].
+String? plainReleaseNotes(
+  ReleaseNote note, {
+  required int limit,
+  List<ReleaseNote> earlier = const [],
+}) {
+  if (earlier.isEmpty) {
+    final buffer = StringBuffer(note.summary);
+    if (_length(note.summary) > limit) return null;
+    for (final section in note.sections) {
+      var heading = '\n\n${section.title}';
+      for (final item in section.items) {
+        final line = '$heading\n• ${item.plain}';
+        if (_length(buffer.toString()) + _length(line) > limit) {
+          return buffer.toString();
+        }
+        buffer.write(line);
+        heading = '';
       }
-      buffer.write(line);
-      heading = '';
+    }
+    return buffer.toString();
+  }
+
+  final versions = [note, ...earlier];
+  final itemCounts = [for (final version in versions) version.items.length];
+  // How many versions, and how many of each one's items, go in.
+  var shown = versions.length;
+  final kept = List.filled(versions.length, 0);
+
+  String render() {
+    final buffer = StringBuffer();
+    for (final (index, version) in versions.take(shown).indexed) {
+      if (index > 0) buffer.write('\n\n');
+      buffer.write('Version ${version.version}\n${version.summary}');
+      var left = kept[index];
+      for (final section in version.sections) {
+        if (left == 0) break;
+        buffer.write('\n\n${section.title}');
+        for (final item in section.items.take(left)) {
+          buffer.write('\n• ${item.plain}');
+        }
+        left -= section.items.length.clamp(0, left);
+      }
+    }
+    final whole =
+        shown == versions.length &&
+        Iterable.generate(shown).every((i) => kept[i] == itemCounts[i]);
+    if (!whole) buffer.write('\n\n$releaseNotesMoreLine');
+    return buffer.toString();
+  }
+
+  while (shown > 0 && _length(render()) > limit) {
+    shown--;
+  }
+  if (shown == 0) return null;
+  for (var index = 0; index < shown; index++) {
+    while (kept[index] < itemCounts[index]) {
+      kept[index]++;
+      if (_length(render()) > limit) {
+        kept[index]--;
+        return render();
+      }
     }
   }
-  return buffer.toString();
+  return render();
 }
 
 /// [note] as Markdown: the summary, then each section's heading and its
@@ -84,16 +149,27 @@ String markdownReleaseNotes(ReleaseNote note) {
 const releasePostNotesMark = '<!-- release-notes -->';
 
 /// The body of [note]'s GitHub release. With a [post] template, the
-/// template, without its leading licence comment, with [note]'s notes in
-/// place of [releasePostNotesMark];
-/// without one, the notes and a link to every commit since [previousTag].
+/// template, without its leading licence comment, with the notes in place
+/// of [releasePostNotesMark];
+/// without one, the notes and a link to every commit since [previousTag],
+/// the tag of the last public release.
+///
+/// The notes are [note]'s alone, or with [earlier] (the versions skipped
+/// since the last public release, newest first) every version under its
+/// own "## Version X.Y.Z" heading, newest first.
 String githubReleaseNotes(
   ReleaseNote note, {
+  List<ReleaseNote> earlier = const [],
   String? previousTag,
   String? post,
-  String repository = 'https://github.com/312-dev/seam',
+  String repository = 'https://github.com/312-dev/seam-source',
 }) {
-  final notes = markdownReleaseNotes(note);
+  final notes = earlier.isEmpty
+      ? markdownReleaseNotes(note)
+      : [
+          for (final version in [note, ...earlier])
+            '## Version ${version.version}\n\n${markdownReleaseNotes(version)}',
+        ].join('\n');
   if (post != null) {
     if (!post.contains(releasePostNotesMark)) {
       throw FormatException(
@@ -189,7 +265,7 @@ String appStreamReleases(List<ReleaseNote> notes) {
     }
     buffer.write(
       '    </description>\n'
-      '    <url type="details">https://github.com/312-dev/seam/releases/tag/v${note.version}</url>\n'
+      '    <url type="details">https://github.com/312-dev/seam-source/releases/tag/v${note.version}</url>\n'
       '  </release>\n',
     );
   }

@@ -1,6 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Grayson Adams
+# SPDX-FileCopyrightText: 2026 312.dev LLC
 #
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 # Release build of Seam for Android, signed with a key that comes in through
 # the environment and is never written anywhere but a temporary folder, which

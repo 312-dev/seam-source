@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 312.dev LLC
+
+  SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+  Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+-->
 <resources>
     <!-- Seam Cobalt (brand/BRAND.md), the background of the launch screen. -->
     <color name="seam_cobalt">#1A5AD7</color>

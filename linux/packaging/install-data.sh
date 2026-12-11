@@ -1,4 +1,9 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
 # Installs Seam's desktop entry, AppStream metainfo and hicolor icons under
 # PREFIX/share, as every Linux package wants them: the tarball, the AppImage,
 # the snap and the Flatpak all call this, so the files and icon sizes are

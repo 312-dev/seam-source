@@ -350,19 +350,25 @@ class _TopBar extends StatelessWidget {
   /// The room the window buttons take in the bar: Windows' three, on Linux
   /// the GNOME buttons the desktop's layout puts at either end, and on macOS
   /// AppKit's at its start ([macButtonsWidth]).
-  static double get windowButtonsWidth => PlatformInfos.isWindows
+  static double windowButtonsWidth(BuildContext context) =>
+      PlatformInfos.isWindows
       ? 184
       : WindowsChrome.drawsTitleBar
       ? WindowsChrome.startButtonsWidth + WindowsChrome.endButtonsWidth
-      : macButtonsWidth;
+      : macButtonsWidth(context);
 
-  /// The room before the close button on macOS: where the zoom button ends
-  /// and 8 more, or none in full screen, where there are no buttons.
-  static double get macButtonsWidth =>
+  /// The room before the close button on macOS: where the zoom button ends,
+  /// in the app's zoomed logical pixels, and 8 more, or none in full screen,
+  /// where there are no buttons.
+  static double macButtonsWidth(BuildContext context) =>
       PlatformInfos.isMacOS &&
           MacWindowChrome.titleBarHeight.value > 0 &&
           MacWindowChrome.windowButtonsEnd.value > 0
-      ? MacWindowChrome.windowButtonsEnd.value + 8
+      ? MacWindowChrome.toLogical(
+              context,
+              MacWindowChrome.windowButtonsEnd.value,
+            ) +
+            8
       : 0;
 
   @override
@@ -371,9 +377,10 @@ class _TopBar extends StatelessWidget {
   );
 
   Widget _build(BuildContext context, double width) {
-    final buttons = windowButtonsWidth;
+    final buttons = windowButtonsWidth(context);
     final actionsInBar = width >= actionsWidth + buttons;
     final roomForZoom = width >= zoomWidth + buttons;
+    final macButtons = macButtonsWidth(context);
     final theme = Theme.of(context);
     final l10n = L10n.of(context);
     final event = controller.currentEvent;
@@ -411,7 +418,7 @@ class _TopBar extends StatelessWidget {
           // Linux: the window buttons the desktop puts at the left end.
           if (WindowsChrome.startButtonsWidth > 0)
             const WindowButtons(atStart: true),
-          SizedBox(width: macButtonsWidth > 0 ? macButtonsWidth : 4),
+          SizedBox(width: macButtons > 0 ? macButtons : 4),
           _BarButton(
             icon: Icons.close,
             tooltip: l10n.close,

@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 /// The full screen effects, each a scene that paints itself for a moment in
 /// time. A scene picks everything random about itself when it is made, so

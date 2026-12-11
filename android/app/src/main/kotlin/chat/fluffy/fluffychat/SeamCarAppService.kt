@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 package chat.fluffy.fluffychat
 
@@ -37,6 +38,12 @@ import androidx.lifecycle.LifecycleOwner
  * from the Dart side through [CarBridge]. The notification-powered
  * experience (MessagingStyle notifications with reply and mark-as-read
  * actions, built in lib/utils/push_helper.dart) works without it.
+ *
+ * Not declared in AndroidManifest.xml, so Android Auto never starts it:
+ * Google Play publishes templated messaging apps to internal and closed
+ * testing only. Declaring it again needs the CarAppService intent filter
+ * (category MESSAGING), androidx.car.app.minCarApiLevel 7 and
+ * `<uses name="template" />` in automotive_app_desc.xml.
  *
  * Docs: https://developer.android.com/training/cars/communication/templated-messaging
  */

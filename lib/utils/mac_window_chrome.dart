@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -83,6 +84,16 @@ abstract final class MacWindowChrome {
       },
     );
   }
+
+  /// [points] of the window, such as [titleBarHeight] or [windowButtonsEnd],
+  /// in the logical pixels of [context]. Below the app's zoom
+  /// (`AppZoomScope`) a logical pixel is the zoom times a point, so content
+  /// placed beside the window buttons there converts their reach first;
+  /// above it the two are the same.
+  static double toLogical(BuildContext context, double points) =>
+      points *
+      View.of(context).devicePixelRatio /
+      MediaQuery.devicePixelRatioOf(context);
 
   static double _points(Object? value) => value is num ? value.toDouble() : 0;
 

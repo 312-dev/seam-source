@@ -154,8 +154,9 @@ class ImageViewerController extends State<ImageViewer>
     pageController = PageController(initialPage: index);
     _restartIdleTimer();
     if (desktopLayout) {
-      // Plus, minus and 0 zoom the photo here, so they do not zoom the app.
-      AppZoomController.instance.suppress();
+      // Plus, minus and 0 zoom the photo here, so they do not zoom the app,
+      // and so do the macOS View menu's zoom items.
+      AppZoomController.instance.suppress(_onMenuZoom);
       _suppressesAppZoom = true;
       if (PlatformInfos.isMacOS) {
         MacFullScreen.isOn.addListener(_followMacFullScreen);
@@ -263,6 +264,20 @@ class ImageViewerController extends State<ImageViewer>
   /// How far the background has faded for the drag so far, from 0 to 1.
   double get dragProgress =>
       (dragOffset.abs() / (dismissDistance * 2.5)).clamp(0.0, 1.0);
+
+  /// A zoom item of the macOS View menu, whose key never reaches
+  /// [onKeyEvent]: the photo's zoom, as its key does.
+  void _onMenuZoom(AppZoomStep step) {
+    switch (step) {
+      case AppZoomStep.zoomIn:
+        zoomIn();
+      case AppZoomStep.zoomOut:
+        zoomOut();
+      case AppZoomStep.reset:
+        zoomFit();
+    }
+    onPointerActivity();
+  }
 
   void onKeyEvent(KeyEvent event) {
     if (event is! KeyDownEvent) return;
@@ -580,7 +595,9 @@ class ImageViewerController extends State<ImageViewer>
     } else if (fullScreen) {
       WindowFullScreen.set(false);
     }
-    if (_suppressesAppZoom) AppZoomController.instance.releaseSuppression();
+    if (_suppressesAppZoom) {
+      AppZoomController.instance.releaseSuppression(_onMenuZoom);
+    }
     if (_coversTitleBar) {
       // After this frame: the tree is locked while it disposes.
       SchedulerBinding.instance.addPostFrameCallback(

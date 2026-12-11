@@ -1,4 +1,9 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 312.dev LLC
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
+
 # Builds build/dist/seam-VERSION-linux-x86_64.tar.gz: `flutter build linux
 # --release` with SEAM_DISTRIBUTION=tarball (the app then checks GitHub
 # Releases for a newer tarball and says so; lib/utils/self_update/), packed

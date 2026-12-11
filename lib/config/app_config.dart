@@ -104,34 +104,32 @@ abstract class AppConfig {
   static const String windowsNotificationGuid =
       '6f3c1a5e-8d24-4b7a-9c0e-5a2d7e41b9f3';
 
-  // Seam's own repository: source, issues, releases and release notes. The
-  // app is a modified FluffyChat, so the About screen also credits the
-  // original.
-  static const String sourceCodeUrl = 'https://github.com/312-dev/seam';
-  static const String supportUrl = 'https://github.com/312-dev/seam/issues';
+  // The public repository with the source code of every release, its tags
+  // and the direct downloads (scripts/publish-source.sh). Development happens
+  // in a private repository, so help goes through the website. The app is a
+  // modified FluffyChat, so the About screen also credits the original.
+  static const String sourceCodeUrl = 'https://github.com/312-dev/seam-source';
+  static const String supportUrl = 'https://seam.312.dev/support';
 
   /// The release notes as they stand at the tag of [version]: what a
   /// direct download's update prompt shows before updating to it.
   static Uri changelogAtTag(String version) => Uri.parse(
-    'https://raw.githubusercontent.com/312-dev/seam/v$version/CHANGELOG.md',
+    'https://raw.githubusercontent.com/312-dev/seam-source/v$version/CHANGELOG.md',
   );
   static const String latestReleaseApiUrl =
-      'https://api.github.com/repos/312-dev/seam/releases/latest';
+      'https://api.github.com/repos/312-dev/seam-source/releases/latest';
   static const String upstreamSourceCodeUrl =
       'https://github.com/krille-chan/fluffychat';
 
   static const Set<String> defaultReactions = {'👍', '❤️', '😂', '😮', '😢'};
 
-  static final Uri newIssueUrl = Uri(
-    scheme: 'https',
-    host: 'github.com',
-    path: '/312-dev/seam/issues/new',
-  );
+  /// Where a crash report or a lost session sends the user for help.
+  static final Uri newIssueUrl = Uri.parse(supportUrl);
 
   static final Uri homeserverList = Uri(
     scheme: 'https',
     host: 'raw.githubusercontent.com',
-    path: '312-dev/seam/refs/heads/main/recommended_homeservers.json',
+    path: '312-dev/seam-source/refs/heads/main/recommended_homeservers.json',
   );
 
   static const String mainIsolatePortName = 'main_isolate';

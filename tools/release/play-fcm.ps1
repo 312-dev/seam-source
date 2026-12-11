@@ -1,6 +1,7 @@
-# SPDX-FileCopyrightText: 2026 Grayson Adams
+# SPDX-FileCopyrightText: 2026 312.dev LLC
 #
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+# Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 # Links Firebase Cloud Messaging into a Seam build for Google Play, and takes
 # it out again. The tree in git stays free of Google code, as the F-Droid

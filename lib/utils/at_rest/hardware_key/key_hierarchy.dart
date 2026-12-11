@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 import 'dart:convert';
 import 'dart:math';
@@ -19,6 +20,9 @@ import 'package:crypto/crypto.dart';
 /// - [mediaKey]: the at-rest key of sealed files (label [mediaLabel]).
 /// - [sessionKey]: the key of the SDK's copy of each session in secure
 ///   storage (label [sessionLabel], `session_secrets.dart`).
+/// - [selfhostKey]: the key that seals the self-hosting secrets (the
+///   device seed, export identities) on Windows (label [selfhostLabel],
+///   `lib/utils/selfhost/secure_store.dart`).
 abstract final class KeyHierarchy {
   static const dekLength = 32;
 
@@ -26,6 +30,7 @@ abstract final class KeyHierarchy {
   static const databaseLabel = 'sqlcipher';
   static const mediaLabel = 'media cache';
   static const sessionLabel = 'session secrets';
+  static const selfhostLabel = 'selfhost secrets';
 
   /// A new DEK from the system's secure random source.
   static Uint8List newDek([Random? random]) {
@@ -55,4 +60,6 @@ abstract final class KeyHierarchy {
   static Uint8List mediaKey(Uint8List dek) => derive(dek, mediaLabel);
 
   static Uint8List sessionKey(Uint8List dek) => derive(dek, sessionLabel);
+
+  static Uint8List selfhostKey(Uint8List dek) => derive(dek, selfhostLabel);
 }

@@ -9,8 +9,7 @@ name: seam
 title: Seam
 website: https://seam.312.dev
 contact: https://seam.312.dev/support
-source-code: https://github.com/312-dev/seam
-issues: https://github.com/312-dev/seam/issues
+source-code: https://github.com/312-dev/seam-source
 base: core24
 adopt-info: seam
 license: AGPL-3.0-or-later

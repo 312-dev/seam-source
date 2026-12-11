@@ -1,0 +1,16 @@
+312.dev LLC Commercial License
+
+This identifier marks files that 312.dev LLC holds all the rights in, and that 312.dev LLC
+offers under a separate commercial license as an alternative to the GNU Affero General Public
+License.
+
+This file grants no rights. The commercial license exists only as a written agreement signed
+by 312.dev LLC and the licensee, and its terms are the terms of that agreement. Anyone without
+such an agreement receives these files under the GNU Affero General Public License, version 3
+or (at their option) any later version, with the additional terms in ADDITIONAL-TERMS.md.
+
+The commercial option covers only files that name 312.dev LLC as the sole copyright holder,
+in their header or in REUSE.toml. It gives no rights in any other file, including code
+written by the authors of FluffyChat, which is available only under its own license.
+
+Contact: 312.dev LLC, graysonadams@gmail.com

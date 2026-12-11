@@ -1,13 +1,18 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/utils/app_zoom/zoom_binding.dart';
 import 'package:flutter/foundation.dart';
 
+/// What a zoom key or menu item does.
+enum AppZoomStep { zoomIn, zoomOut, reset }
+
 /// The app-wide zoom of the desktop apps, as a browser's page zoom works:
-/// Ctrl (Cmd on macOS) with plus, minus and 0 (see [AppZoomShortcuts]).
+/// Ctrl (Cmd on macOS) with plus, minus and 0 (see `AppZoomScope`), and on
+/// macOS the View menu's Zoom In, Zoom Out and Actual Size ([step]).
 ///
 /// On Android and iOS the zoom is always 1: [enabled] is false there and
 /// every change is ignored.
@@ -93,13 +98,40 @@ class AppZoomController extends ChangeNotifier {
   /// stand aside.
   bool get suppressed => _suppressors > 0;
 
-  /// A view calls this while it handles the zoom keys itself and
-  /// [releaseSuppression] when it stops.
-  void suppress() => _suppressors++;
+  /// What the views that hold [suppress] do with a [step], the latest last.
+  final _stepHandlers = <void Function(AppZoomStep step)>[];
 
-  void releaseSuppression() {
+  /// A view calls this while it handles the zoom keys itself and
+  /// [releaseSuppression] when it stops. [onStep] is what it does with a
+  /// [step] in the meantime: a menu item's key reaches the menu before the
+  /// view sees it.
+  void suppress([void Function(AppZoomStep step)? onStep]) {
+    _suppressors++;
+    if (onStep != null) _stepHandlers.add(onStep);
+  }
+
+  /// Ends a [suppress], with the same [onStep] it was given.
+  void releaseSuppression([void Function(AppZoomStep step)? onStep]) {
     assert(_suppressors > 0, 'releaseSuppression without suppress');
     if (_suppressors > 0) _suppressors--;
+    if (onStep != null) _stepHandlers.remove(onStep);
+  }
+
+  /// One step from the macOS View menu: the app's zoom changes, or, while
+  /// a view handles the zoom keys itself ([suppress]), that view takes it.
+  void step(AppZoomStep step) {
+    if (suppressed) {
+      _stepHandlers.lastOrNull?.call(step);
+      return;
+    }
+    switch (step) {
+      case AppZoomStep.zoomIn:
+        zoomIn();
+      case AppZoomStep.zoomOut:
+        zoomOut();
+      case AppZoomStep.reset:
+        reset();
+    }
   }
 
   /// The next step above [level].

@@ -7,7 +7,7 @@ name: fluffychat
 description: Chat with your friends.
 publish_to: none
 # On version bump please also increase the build number (for F-Droid)
-version: 2.13.11+4133
+version: 2.13.14+4136
 
 environment:
   sdk: ">=3.11.1 <4.0.0"
@@ -25,6 +25,7 @@ dependencies:
   crop_image: ^1.0.17
   cross_file: ^0.3.5
   crypto: ^3.0.7
+  cryptography: ^2.9.0
   cupertino_ui: ^1.1.6
   desktop_drop: ^0.8.4
   device_info_plus: ^13.3.0

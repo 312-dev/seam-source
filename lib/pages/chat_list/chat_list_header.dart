@@ -223,11 +223,13 @@ class _MacHeaderState extends State<_MacHeader> {
               info.childPaintTransform,
               Offset.zero,
             ).dx;
+            // The band and the buttons' reach are the window's points; the
+            // row is laid out in the app's zoomed logical pixels.
             return Positioned(
               left: left,
               top: 0,
               width: info.childSize.width,
-              height: band,
+              height: MacWindowChrome.toLogical(context, band),
               child: ValueListenableBuilder<double>(
                 valueListenable: MacWindowChrome.windowButtonsEnd,
                 builder: (context, buttonsEnd, _) => _MacToolbarRow(
@@ -236,7 +238,12 @@ class _MacHeaderState extends State<_MacHeader> {
                   // where they end leaves a toolbar's usual room for them.
                   start: math.max(
                     0,
-                    (buttonsEnd > 0 ? buttonsEnd : 80) + 8 - left,
+                    MacWindowChrome.toLogical(
+                          context,
+                          buttonsEnd > 0 ? buttonsEnd : 80,
+                        ) +
+                        8 -
+                        left,
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 import 'dart:math';
 import 'dart:typed_data';
@@ -138,6 +139,7 @@ class HardwareKey implements AtRestKeySource {
   Uint8List? _dek;
   Uint8List? _mediaKey;
   Uint8List? _sessionKey;
+  Uint8List? _selfhostKey;
   String? _databasePassphrase;
 
   /// Whether the databases are under the DEK's key (after [open] answered
@@ -151,6 +153,10 @@ class HardwareKey implements AtRestKeySource {
   /// The key of the SDK's copy of each session in secure storage while
   /// [active] (`session_secrets.dart`).
   Uint8List? get sessionKey => active ? _sessionKey : null;
+
+  /// The key of the self-hosting secrets while [active]
+  /// (`lib/utils/selfhost/secure_store.dart`).
+  Uint8List? get selfhostKey => active ? _selfhostKey : null;
 
   /// The SQLCipher passphrase while [active].
   String? get databasePassphrase => _databasePassphrase;
@@ -355,15 +361,18 @@ class HardwareKey implements AtRestKeySource {
     _dek = dek;
     _mediaKey = KeyHierarchy.mediaKey(dek);
     _sessionKey = KeyHierarchy.sessionKey(dek);
+    _selfhostKey = KeyHierarchy.selfhostKey(dek);
   }
 
   void _wipe() {
     _dek?.fillRange(0, _dek!.length, 0);
     _mediaKey?.fillRange(0, _mediaKey!.length, 0);
     _sessionKey?.fillRange(0, _sessionKey!.length, 0);
+    _selfhostKey?.fillRange(0, _selfhostKey!.length, 0);
     _dek = null;
     _mediaKey = null;
     _sessionKey = null;
+    _selfhostKey = null;
   }
 
   /// Wraps the DEK under a new KEK that asks for presence or not, as the

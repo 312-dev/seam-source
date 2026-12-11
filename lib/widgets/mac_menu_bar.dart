@@ -1,5 +1,11 @@
+// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/utils/app_zoom/app_zoom_controller.dart';
 import 'package:fluffychat/utils/mac_status_item.dart';
 import 'package:fluffychat/utils/self_update/self_updater.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +13,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 /// The macOS menu bar: the app menu with Settings, a File menu for starting
-/// chats, the standard Edit commands, and the system's View and Window items.
+/// chats, the standard Edit commands, a View menu with the app's zoom
+/// ([AppZoomController.step]) and the system's View and Window items.
 /// It also starts the menu bar extra ([MacStatusItem]) and handles its New
 /// chat and Settings items.
 /// A build that updates itself ([SelfUpdater.isAvailable]) also has Check for
@@ -229,6 +236,39 @@ class _MacMenuBarState extends State<MacMenuBar> {
                 meta: true,
               ),
               onSelected: () => router.go('/rooms'),
+            ),
+            // Mac apps' zoom commands, with the keys AppZoomScope also
+            // answers. AppKit sees a menu item's key before the app does.
+            PlatformMenuItemGroup(
+              members: [
+                PlatformMenuItem(
+                  label: l10n.actualSizeMenuItem,
+                  shortcut: const SingleActivator(
+                    LogicalKeyboardKey.digit0,
+                    meta: true,
+                  ),
+                  onSelected: () =>
+                      AppZoomController.instance.step(AppZoomStep.reset),
+                ),
+                PlatformMenuItem(
+                  label: l10n.zoomInMenuItem,
+                  shortcut: const SingleActivator(
+                    LogicalKeyboardKey.equal,
+                    meta: true,
+                  ),
+                  onSelected: () =>
+                      AppZoomController.instance.step(AppZoomStep.zoomIn),
+                ),
+                PlatformMenuItem(
+                  label: l10n.zoomOutMenuItem,
+                  shortcut: const SingleActivator(
+                    LogicalKeyboardKey.minus,
+                    meta: true,
+                  ),
+                  onSelected: () =>
+                      AppZoomController.instance.step(AppZoomStep.zoomOut),
+                ),
+              ],
             ),
             const PlatformMenuItemGroup(
               members: [

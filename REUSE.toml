@@ -57,16 +57,6 @@ path = [
 SPDX-FileCopyrightText = "Matrix Foundation"
 SPDX-License-Identifier = "Apache-2.0"
 
-# App Logo
-[[annotations]]
-path = [
-    "web/splash/**",
-    "snap/gui/*.png",
-]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2017-Present Fabiyamada"
-SPDX-License-Identifier = "CC-BY-4.0"
-
 [[annotations]]
 path = [
     "brand/**",
@@ -87,6 +77,9 @@ path = [
     "android/store/play/*.png",
     "android/store/play/screenshots/*.png",
     "docs/assets/**",
+    "ios/Runner/AppIcon.icon/**",
+    "macos/Runner/Assets.xcassets/MenuBarIcon.imageset/**",
+    "macos/Runner/Assets.xcassets/MenuBarIconUnread.imageset/**",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 312.dev LLC"
@@ -119,3 +112,75 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Grayson Adams"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Photographs for the pending media mockup, from Wikimedia Commons under CC0;
+# the README there names each source and author.
+[[annotations]]
+path = "test/fixtures/pending_media/*.jpg"
+SPDX-FileCopyrightText = ["Ocdp", "Tronx95", "W.carter"]
+SPDX-License-Identifier = "CC0-1.0"
+
+# Vendored and patched packages under third_party/. Each keeps its upstream
+# licence; FLUFFYCHAT.md in each directory describes the patch.
+[[annotations]]
+path = "third_party/material_ui/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2013 The Flutter Authors", "2026 312.dev LLC"]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = "third_party/flutter_local_notifications/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2018 Michael Bui", "2026 312.dev LLC"]
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = "third_party/ffmpeg_kit_flutter_new_min/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2019-2022 Taner Sener", "Contributors to ffmpeg_kit_flutter", "2026 312.dev LLC"]
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+[[annotations]]
+path = ["third_party/opus_codec_ios/**", "third_party/opus_codec_macos/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = [
+    "2026 Corkscrews",
+    "2024 EPNW GmbH",
+    "2021 Eric Prokop und Nils Wieler Hard- und Softwareentwicklung GbR",
+]
+SPDX-License-Identifier = "BSD-2-Clause"
+
+# The Opus library itself, prebuilt, inside the two opus plugins.
+[[annotations]]
+path = ["third_party/opus_codec_ios/**/opus.xcframework/**", "third_party/opus_codec_macos/**/opus.xcframework/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2001-2011 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = "third_party/receive_sharing_intent/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Contributors to receive_sharing_intent", "2026 312.dev LLC"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "third_party/window_manager/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2022-Present LiJianying", "2026 312.dev LLC"]
+SPDX-License-Identifier = "MIT"
+
+# Files 312.dev LLC holds all the rights in that cannot carry a comment header
+# (ADDITIONAL-TERMS.md). Agent notes and status files are listed here too, so
+# a rewrite that drops a header does not fail the check.
+[[annotations]]
+path = [
+    "CLAUDE.md",
+    "STATUS.md",
+    "STATUS-categories.md",
+    "docs/apple/STATUS.md",
+    "flatpak/foreign.json",
+    "tool/chat_categories/*.jsonl",
+    "test/utils/selfhost/fixtures/age_identities_go.txt",
+]
+SPDX-FileCopyrightText = "2026 312.dev LLC"
+SPDX-License-Identifier = "AGPL-3.0-or-later OR LicenseRef-312dev-Commercial"

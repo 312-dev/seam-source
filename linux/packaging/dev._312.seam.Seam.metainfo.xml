@@ -48,8 +48,8 @@
   </provides>
 
   <url type="homepage">https://seam.312.dev</url>
-  <url type="bugtracker">https://github.com/312-dev/seam/issues</url>
-  <url type="vcs-browser">https://github.com/312-dev/seam</url>
+  <url type="help">https://seam.312.dev/support</url>
+  <url type="vcs-browser">https://github.com/312-dev/seam-source</url>
 
   <branding>
     <color type="primary" scheme_preference="light">#9ABAF0</color>
@@ -66,11 +66,11 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/312-dev/seam/v2.12.0/linux/packaging/screenshots/chat.png</image>
+      <image>https://raw.githubusercontent.com/312-dev/seam-source/v2.13.11/linux/packaging/screenshots/chat.png</image>
       <caption>Your chats and an open conversation side by side</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/312-dev/seam/v2.12.0/linux/packaging/screenshots/welcome.png</image>
+      <image>https://raw.githubusercontent.com/312-dev/seam-source/v2.13.11/linux/packaging/screenshots/welcome.png</image>
       <caption>Sign in with the Matrix account on your own server</caption>
     </screenshot>
   </screenshots>
@@ -82,9 +82,7 @@
   </content_rating>
 
   <releases>
-    <release version="2.12.0" date="2026-12-04">
-      <url type="details">https://github.com/312-dev/seam/releases/tag/v2.12.0</url>
-    </release>
+    <release version="2.12.0" date="2026-12-04"/>
     <release version="2.11.6" date="2026-12-03">
       <description>
         <p>Seam's first release for Linux.</p>

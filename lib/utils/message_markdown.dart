@@ -1,7 +1,7 @@
-// SPDX-FileCopyrightText: 2019-Present, 2020, 2021 Famedly GmbH
-// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+// SPDX-FileCopyrightText: 2026 312.dev LLC
 //
-// SPDX-License-Identifier: AGPL-3.0-or-later
+// SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-312dev-Commercial
+// Additional terms apply under section 7 of the AGPL: see ADDITIONAL-TERMS.md.
 
 // [messageMarkdown] is the Matrix SDK's `markdown()` (matrix 16.0.4,
 // lib/src/utils/markdown.dart) with one block syntax added, which that

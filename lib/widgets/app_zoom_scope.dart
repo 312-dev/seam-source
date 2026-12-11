@@ -4,13 +4,15 @@
 
 import 'dart:async';
 
+import 'package:fluffychat/config/column_mode_scope.dart';
 import 'package:fluffychat/utils/app_zoom/app_zoom_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:matrix/matrix.dart' show Logs;
 
-/// What a zoom key does.
-enum AppZoomStep { zoomIn, zoomOut, reset }
+export 'package:fluffychat/utils/app_zoom/app_zoom_controller.dart'
+    show AppZoomStep;
 
 /// What the app-wide zoom adds around a window's content, put in the
 /// `builder` of its app:
@@ -20,10 +22,17 @@ enum AppZoomStep { zoomIn, zoomOut, reset }
 ///   each also with Shift, as a layout may need it for the character;
 /// * [MediaQuery] data matching the zoomed layout, as the platform reports
 ///   the window at its own scale;
-/// * a brief chip with the new level after each change.
+/// * a [ColumnModeScope] under it, so a widget that needs only whether the
+///   window shows two columns does not rebuild on every width change;
+/// * a brief chip with the new level after each change;
+/// * a warning in the log when one of the keys reaches the app and changes
+///   nothing, saying where it stopped.
 ///
 /// A view that uses these keys itself, such as the photo viewer, holds
-/// [AppZoomController.suppress] while it is open and keeps them.
+/// [AppZoomController.suppress] while it is open and keeps them. On macOS
+/// the View menu's Zoom In, Zoom Out and Actual Size carry Cmd with equal,
+/// minus and 0, so AppKit hands those to the menu
+/// ([AppZoomController.step]) before the app sees them.
 class AppZoomScope extends StatefulWidget {
   final Widget child;
 
@@ -61,6 +70,7 @@ class _AppZoomScopeState extends State<AppZoomScope> {
     super.initState();
     _seenChanges = _controller.changes;
     _controller.addListener(_onChanged);
+    HardwareKeyboard.instance.addHandler(_noteZoomKey);
   }
 
   @override
@@ -78,7 +88,47 @@ class _AppZoomScopeState extends State<AppZoomScope> {
   void dispose() {
     _hideChip?.cancel();
     _controller.removeListener(_onChanged);
+    HardwareKeyboard.instance.removeHandler(_noteZoomKey);
     super.dispose();
+  }
+
+  bool get _useMeta =>
+      widget.useMeta ?? defaultTargetPlatform == TargetPlatform.macOS;
+
+  /// Logs a zoom key that reached the app and changed nothing, with the step
+  /// it stopped at, so the log shows why. A view that keeps the keys for
+  /// itself ([AppZoomController.suppress]) is not logged: the key is its.
+  /// Never handles the key.
+  bool _noteZoomKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    final key = event.logicalKey;
+    if (!_bindings.keys.whereType<SingleActivator>().any(
+      (activator) => activator.trigger == key,
+    )) {
+      return false;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (!(_useMeta ? keyboard.isMetaPressed : keyboard.isControlPressed)) {
+      return false;
+    }
+    final controller = _controller;
+    if (controller.suppressed) return false;
+    final before = controller.changes;
+    final focus = FocusManager.instance.primaryFocus;
+    final focusInside =
+        focus?.context?.findAncestorStateOfType<_AppZoomScopeState>() == this;
+    // After the key has gone through the app's shortcuts.
+    scheduleMicrotask(() {
+      if (!mounted || controller.changes != before) return;
+      final reason = !controller.enabled
+          ? 'the zoom is off on this platform'
+          : !focusInside
+          ? 'the focus ($focus) is outside the app zoom, so its shortcuts '
+                'never saw the key'
+          : 'the zoom shortcut did not run';
+      Logs().w('App zoom: ${key.keyLabel} reached the app, but $reason');
+    });
+    return false;
   }
 
   void _onChanged() {
@@ -95,8 +145,7 @@ class _AppZoomScopeState extends State<AppZoomScope> {
   }
 
   Map<ShortcutActivator, Intent> get _bindings {
-    final meta =
-        widget.useMeta ?? defaultTargetPlatform == TargetPlatform.macOS;
+    final meta = _useMeta;
     Map<ShortcutActivator, Intent> keys(
       Iterable<LogicalKeyboardKey> logical,
       AppZoomStep intent,
@@ -144,7 +193,7 @@ class _AppZoomScopeState extends State<AppZoomScope> {
               viewPadding: data.viewPadding / zoom,
               viewInsets: data.viewInsets / zoom,
             ),
-      child: widget.child,
+      child: ColumnModeScope(child: widget.child),
     );
     return Shortcuts(
       shortcuts: _bindings,
@@ -224,14 +273,7 @@ class _AppZoomAction extends Action<AppZoomIntent> {
 
   @override
   Object? invoke(AppZoomIntent intent) {
-    switch (intent.zoom) {
-      case AppZoomStep.zoomIn:
-        controller.zoomIn();
-      case AppZoomStep.zoomOut:
-        controller.zoomOut();
-      case AppZoomStep.reset:
-        controller.reset();
-    }
+    controller.step(intent.zoom);
     return null;
   }
 }
