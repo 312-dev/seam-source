@@ -18,6 +18,14 @@ Developer history is the git log. FluffyChat's own changelog, up to the 2.11.6 S
 
 ## [Unreleased]
 
+## [2.13.15] - 2026-12-26
+
+When you tap Report on an error, Seam opens our support page and sends nothing about the error.
+
+### Fixed
+- Until now Report also put the error's details in that page's web address, so our website received
+  them, and they could include user names, room IDs and server names.
+
 ## [2.13.14] - 2026-12-11
 
 Seam's update check and its link to the source code work again.

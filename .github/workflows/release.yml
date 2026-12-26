@@ -338,7 +338,7 @@ jobs:
           # The profiles ExportOptions-developer-id.plist names, by name and
           # UUID; neither is secret.
           PROFILES: |
-            Seam Developer ID=9f5cea90-6ef6-4756-bd24-04f75602b0a3
+            Seam Developer ID=7825dadf-a054-4f60-8342-e011e8533ccb
             Seam Share Developer ID=a7b63221-5094-4fd1-b558-0ecfe62681b6
         run: |
           # An App Store Connect API token (ES256 JWT, 10 minutes) for
