@@ -30,8 +30,8 @@ import 'package:matrix/matrix.dart';
 ///   milliseconds as `origin_server_ts`, and `"hidden": true`. The chat
 ///   page shows nothing up to and including that event (see [clearedCut]);
 ///   `hidden` turns false when a fresh message brings the chat back, and
-///   the cut stays. The timestamp serves message search alone, whose hits
-///   have no place in the timeline (see [ChatVisibilityRoom.clearedHides]).
+///   the cut stays. Search and shared media have no timeline position,
+///   so they use the timestamp (see [ChatVisibilityRoom.clearedHides]).
 ///
 /// The first device to see the fresh message writes the change (see
 /// [ChatVisibilityWatcher]). Until its echo arrives every device already
@@ -170,10 +170,9 @@ extension ChatVisibilityRoom on Room {
   /// marker alone.
   bool get clearedHidesChat => _cleared?['hidden'] == true;
 
-  /// Whether the message [eventId] sent at [timestamp], as a search found
-  /// it, is among those the user deleted for themselves. A search hit has
-  /// no place in the timeline to compare, so this goes by the time of the
-  /// newest deleted message: one older or as old is deleted.
+  /// Whether the user deleted [eventId] for themselves. Outside a timeline
+  /// the only ordering available is by time, including the whole millisecond
+  /// of the newest deleted message.
   bool clearedHides(String eventId, DateTime timestamp) {
     final cleared = _cleared;
     if (cleared == null) return false;
@@ -181,6 +180,18 @@ extension ChatVisibilityRoom on Room {
     final ts = cleared.tryGet<int>('origin_server_ts');
     return ts != null && timestamp.millisecondsSinceEpoch <= ts;
   }
+
+  /// For history read outside the timeline, including shared media.
+  /// Pass [ignoredUsers] once per batch to avoid rebuilding the SDK's list
+  /// for each message.
+  bool hidesHistoryEvent(
+    String senderId,
+    String eventId,
+    DateTime timestamp, {
+    Set<String>? ignoredUsers,
+  }) =>
+      (ignoredUsers ?? client.ignoredUsers).contains(senderId) ||
+      clearedHides(eventId, timestamp);
 
   /// Whether the chat is archived and no fresh message has come since.
   bool get isArchivedChat =>

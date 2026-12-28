@@ -109,9 +109,9 @@ class MediaItem {
 /// The attachments, links and locations of one chat, or of every chat of a
 /// linked conversation as one list.
 ///
-/// Nothing is loaded until [loadMore] is called. Each kind pages on its own,
-/// newest first, and a list only ever grows at its end or, when a new
-/// message arrives, at its start, so a grid built on it never jumps.
+/// Each kind pages newest first. Cached items are available before the
+/// first [loadMore]. The lists and search omit ignored senders and history
+/// the user deleted for themselves in each room.
 abstract class MediaBrowserSource {
   /// The media of one chat, or of one channel of a linked chat.
   factory MediaBrowserSource.room(Room room) => roomMediaBrowserSource(room);
@@ -147,7 +147,7 @@ abstract class MediaBrowserSource {
 
   /// The message [item] is part of, for the code that draws, opens,
   /// downloads or jumps to an event. Null when the source does not know the
-  /// item or its room is gone.
+  /// item, the chat hides it or its room is gone.
   Event? eventFor(MediaItem item);
 
   /// Stops loading and frees the notifiers. Requests still running are

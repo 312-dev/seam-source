@@ -6,6 +6,8 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:flutter/foundation.dart' show setEquals;
+
 import 'media_browser_source.dart';
 import 'media_classifier.dart';
 import 'media_merge.dart';
@@ -128,9 +130,8 @@ class RoomMediaIndex {
   /// How many stored events one database query returns.
   final int localPageSize;
 
-  /// How many events one server request for attachments asks for. Every
-  /// one of them is an item, so a page is about a screen and a half of a
-  /// four-column grid.
+  /// How many events one server request for attachments asks for, before
+  /// filtering out messages the chat hides.
   final int attachmentPageSize;
 
   /// How many events one server request asks for in a stream where most
@@ -140,6 +141,9 @@ class RoomMediaIndex {
 
   final Map<MediaEventStream, _StreamState> _streams;
   final Map<MediaKind, List<MediaItem>> _items = {};
+  final Map<MediaKind, List<MediaItem>> _visible = {};
+  Set<String> _hiddenIds = {};
+  bool Function(RawMediaEvent)? _hidden;
   final Set<String> _ids = {};
   final Map<String, RawMediaEvent> _events = {};
 
@@ -158,11 +162,35 @@ class RoomMediaIndex {
   _StreamState _streamOf(MediaKind kind) =>
       _streams.values.firstWhere((state) => state.stream.kinds.contains(kind));
 
-  /// The items of [kind] found so far, newest first. The list is replaced,
-  /// never changed, when items are added or removed.
-  List<MediaItem> items(MediaKind kind) => _items[kind] ?? const [];
+  /// Keep the pages intact so unignoring a sender can reveal their items
+  /// even after paging has reached the start of the room.
+  void setVisibility(bool Function(RawMediaEvent)? hidden) {
+    if (hidden == null && _hidden == null) return;
+    _hidden = hidden;
+    // Opening another source can reuse an index whose first source is
+    // still on screen. Only notify it if the visible items changed.
+    final ids = <String>{
+      if (hidden != null)
+        for (final event in _events.values)
+          if (hidden(event)) event.eventId,
+    };
+    if (setEquals(ids, _hiddenIds)) return;
+    _hiddenIds = ids;
+    _notify(_items.keys.toSet());
+  }
 
-  /// How many items the index holds.
+  /// The visible items found so far, newest first. Each list is immutable.
+  List<MediaItem> items(MediaKind kind) {
+    final all = _items[kind];
+    if (all == null) return const [];
+    if (_hiddenIds.isEmpty) return all;
+    return _visible[kind] ??= UnmodifiableListView([
+      for (final item in all)
+        if (!_hiddenIds.contains(item.eventId)) item,
+    ]);
+  }
+
+  /// How many items count against the cache limit, including hidden ones.
   int get itemCount => _ids.length;
 
   /// Whether older items of [kind] may exist that the index has not read.
@@ -176,10 +204,12 @@ class RoomMediaIndex {
   /// all of them are.
   int? watermark(MediaKind kind) => _streamOf(kind).watermark;
 
-  /// The event [eventId] as it was read, when it holds an item of the index
-  /// or of the last search.
-  RawMediaEvent? eventById(String eventId) =>
-      _events[eventId] ?? _searchEvents[eventId];
+  /// The event of a visible item in the index or the last search.
+  RawMediaEvent? eventById(String eventId) {
+    final event = _events[eventId] ?? _searchEvents[eventId];
+    if (event == null || (_hidden?.call(event) ?? false)) return null;
+    return event;
+  }
 
   void addListener(void Function(Set<MediaKind> changed) listener) =>
       _listeners.add(listener);
@@ -222,9 +252,8 @@ class RoomMediaIndex {
       }
       if (events.length < localPageSize) state.phase = _Phase.server;
       await _add(state, events);
-      // A page that listed something is progress enough for one step.
-      // An empty one goes on to the server, so a room with nothing stored
-      // does not need a second call to show anything.
+      // Even an entirely hidden page advances the cursor. The source keeps
+      // reading until visible items arrive or history runs out.
       if (events.isNotEmpty || state.phase != _Phase.server) return;
     }
     if (state.phase == _Phase.server) {
@@ -297,6 +326,7 @@ class RoomMediaIndex {
       );
       if (items.isEmpty) continue;
       _events[event.eventId] = event;
+      if (_hidden?.call(event) ?? false) _hiddenIds.add(event.eventId);
       for (final item in items) {
         if (_ids.add(item.id)) (added[item.kind] ??= []).add(item);
       }
@@ -323,6 +353,7 @@ class RoomMediaIndex {
   /// Takes the items of [eventId] out, as when the message is deleted.
   void remove(String eventId) {
     if (_events.remove(eventId) == null) return;
+    _hiddenIds.remove(eventId);
     final changed = <MediaKind>{};
     for (final MapEntry(key: kind, value: items) in _items.entries.toList()) {
       if (!items.any((item) => item.eventId == eventId)) continue;
@@ -343,15 +374,11 @@ class RoomMediaIndex {
   /// index, since they are not the next page of anything.
   Future<List<MediaItem>> search(List<String> words, {int limit = 200}) async {
     final found = <MediaItem>{};
-    for (final items in _items.values) {
-      for (final item in items) {
-        if (mediaItemMatches(item, words)) found.add(item);
-      }
-    }
     if (backend.hasLocal) {
       localQueries++;
       final searchEvents = <String, RawMediaEvent>{};
       for (final event in await backend.localSearch(words, limit: limit)) {
+        if (_hidden?.call(event) ?? false) continue;
         for (final item in classifyMediaEvent(
           event,
           roomId: roomId,
@@ -368,11 +395,21 @@ class RoomMediaIndex {
       }
       _searchEvents = searchEvents;
     }
+    // Read visibility after the database query, in case it changed while
+    // the query was running.
+    for (final kind in _items.keys) {
+      for (final item in items(kind)) {
+        if (mediaItemMatches(item, words)) found.add(item);
+      }
+    }
     return found.toList()..sort(compareNewestFirst);
   }
 
   void _notify(Set<MediaKind> changed) {
     if (changed.isEmpty) return;
+    for (final kind in changed) {
+      _visible.remove(kind);
+    }
     for (final listener in _listeners.toList()) {
       listener(changed);
     }

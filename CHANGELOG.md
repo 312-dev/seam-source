@@ -18,6 +18,16 @@ Developer history is the git log. FluffyChat's own changelog, up to the 2.11.6 S
 
 ## [Unreleased]
 
+## [2.13.16] - 2026-12-28
+
+The Media page now hides what your chat hides: items from people you ignore and from history you deleted.
+
+### Fixed
+- Media in a chat's details showed photos, videos, files and links from people you had ignored. They
+  stay hidden there, as they do in the chat.
+- Media also showed items from before you deleted the chat. Those stay hidden as well. All of this was
+  only ever on your own screen.
+
 ## [2.13.15] - 2026-12-26
 
 When you tap Report on an error, Seam opens our support page and sends nothing about the error.

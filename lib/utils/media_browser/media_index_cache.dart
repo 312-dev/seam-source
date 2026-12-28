@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:fluffychat/utils/chat_visibility.dart';
 import 'package:fluffychat/utils/merged_contacts/network_colors.dart';
 import 'package:matrix/matrix.dart' hide MediaKind;
 
@@ -13,7 +14,7 @@ import 'media_classifier.dart';
 import 'room_media_index.dart';
 
 /// Keeps the [RoomMediaIndex] of the rooms whose media was browsed, so
-/// opening the browser of a chat again shows what it showed before without
+/// opening the browser again can show the currently visible items without
 /// a query or a request.
 ///
 /// An index in use is never dropped. Of those nobody uses, the most
@@ -62,10 +63,30 @@ class MediaIndexCache {
   /// with one of [release].
   RoomMediaIndex acquire(Room room) {
     final index = _indexes.remove(room.id) ?? _create(room);
+    _refreshVisibility(room, index);
     _indexes[room.id] = index;
     _users[index] = (_users[index] ?? 0) + 1;
     _listen();
     return index;
+  }
+
+  // A local delete takes effect before its sync echo. Check on every open
+  // as well as on sync, using the room the caller has now.
+  static void _refreshVisibility(Room room, RoomMediaIndex index) {
+    final ignored = room.client.ignoredUsers.toSet();
+    if (ignored.isEmpty &&
+        !room.roomAccountData.containsKey(ChatVisibility.clearedType)) {
+      index.setVisibility(null);
+      return;
+    }
+    index.setVisibility(
+      (event) => room.hidesHistoryEvent(
+        event.senderId,
+        event.eventId,
+        DateTime.fromMillisecondsSinceEpoch(event.timestamp),
+        ignoredUsers: ignored,
+      ),
+    );
   }
 
   /// Ends one use of [index].
@@ -108,8 +129,22 @@ class MediaIndexCache {
     if (client == null || _events != null) return;
     _events = client.onTimelineEvent.stream.listen(handleEvent);
     _syncs = client.onSync.stream.listen((sync) {
+      final joined = sync.rooms?.join;
+      final ignoredChanged =
+          sync.accountData?.any((data) => data.type == 'm.ignored_user_list') ??
+          false;
+      for (final index in _indexes.values.toList()) {
+        final data = joined?[index.roomId]?.accountData;
+        if (!ignoredChanged &&
+            !(data?.any((event) => event.type == ChatVisibility.clearedType) ??
+                false)) {
+          continue;
+        }
+        final room = client.getRoomById(index.roomId);
+        if (room != null) _refreshVisibility(room, index);
+      }
       for (final MapEntry(key: roomId, value: update)
-          in (sync.rooms?.join ?? const <String, JoinedRoomUpdate>{}).entries) {
+          in (joined ?? const <String, JoinedRoomUpdate>{}).entries) {
         if (update.timeline?.limited ?? false) handleGap(roomId);
       }
     });
